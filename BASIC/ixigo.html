@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ixigo - Flights, Hotels, Trains, Buses Booking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ixigo: '#E23744',
+                        ixigoDark: '#C62A36',
+                        ixigoLight: '#FFF0F1',
+                        orange: '#FF8C00',
+                        orangeLight: '#FFF5E6',
+                        green: '#1A8D1A',
+                        greenLight: '#E8F5E8',
+                        blue: '#1572D5',
+                        blueLight: '#E8F0FE',
+                        purple: '#7B3FA0',
+                        purpleLight: '#F3E8FF',
+                        grayBg: '#F5F5F5',
+                        darkText: '#1A1A2E',
+                        subText: '#6B7280',
+                        borderColor: '#E5E7EB',
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        .tab-active { border-bottom: 3px solid #E23744; color: #E23744; font-weight: 600; }
+        .search-tab-active { background: #E23744; color: white; }
+        .swap-btn { transition: transform 0.3s; }
+        .swap-btn:hover { transform: rotate(180deg); }
+        .offer-card:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(0,0,0,0.12); }
+        .offer-card { transition: all 0.3s ease; }
+        .destination-card:hover img { transform: scale(1.1); }
+        .destination-card img { transition: transform 0.5s ease; }
+        .nav-link:hover { color: #E23744; }
+        input:focus { outline: none; }
+        .hero-gradient { background: linear-gradient(135deg, #E23744 0%, #FF6B6B 50%, #FF8C00 100%); }
+        .train-gradient { background: linear-gradient(135deg, #1572D5, #4A90D9); }
+        .bus-gradient { background: linear-gradient(135deg, #FF8C00, #FFA940); }
+        .hotel-gradient { background: linear-gradient(135deg, #7B3FA0, #9B59B6); }
+        ::-webkit-scrollbar { height: 4px; }
+        ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
+        .city-dropdown { display: none; }
+        .city-dropdown.active { display: block; }
+        .toast { animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s; }
+        @keyframes slideIn { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+    </style>
+</head>
+<body class="bg-white text-darkText">
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-[9999] space-y-2"></div>
+
+    <!-- Top Banner -->
+    <div class="bg-ixigo text-white text-center py-2 text-sm font-medium relative">
+        <span>🎉 Flat 20% OFF on first flight booking! Use code: <strong>IXIGO20</strong></span>
+        <button onclick="this.parentElement.style.display='none'" class="absolute right-4 top-1/2 -translate-y-1/2 hover:opacity-70">
+            <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50 border-b border-borderColor">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center gap-8">
+                    <a href="#" class="flex items-center gap-1">
+                        <svg width="90" height="30" viewBox="0 0 90 30">
+                            <text x="0" y="24" font-family="Inter" font-weight="800" font-size="26" fill="#E23744">ix</text>
+                            <text x="30" y="24" font-family="Inter" font-weight="800" font-size="26" fill="#1A1A2E">igo</text>
+                        </svg>
+                    </a>
+                    <!-- Nav Tabs -->
+                    <nav class="hidden lg:flex items-center gap-1">
+                        <a href="#" onclick="switchMainTab('flights')" class="nav-tab flex items-center gap-1.5 px-4 py-5 text-sm border-b-3 border-transparent hover:text-ixigo tab-active" data-tab="flights">
+                            <i data-lucide="plane" class="w-4 h-4"></i> Flights
+                        </a>
+                        <a href="#" onclick="switchMainTab('trains')" class="nav-tab flex items-center gap-1.5 px-4 py-5 text-sm border-b-3 border-transparent text-subText hover:text-ixigo" data-tab="trains">
+                            <i data-lucide="train-front" class="w-4 h-4"></i> Trains
+                        </a>
+                        <a href="#" onclick="switchMainTab('buses')" class="nav-tab flex items-center gap-1.5 px-4 py-5 text-sm border-b-3 border-transparent text-subText hover:text-ixigo" data-tab="buses">
+                            <i data-lucide="bus" class="w-4 h-4"></i> Buses
+                        </a>
+                        <a href="#" onclick="switchMainTab('hotels')" class="nav-tab flex items-center gap-1.5 px-4 py-5 text-sm border-b-3 border-transparent text-subText hover:text-ixigo" data-tab="hotels">
+                            <i data-lucide="building-2" class="w-4 h-4"></i> Hotels
+                        </a>
+                        <a href="#" class="flex items-center gap-1.5 px-4 py-5 text-sm text-subText hover:text-ixigo">
+                            <i data-lucide="car" class="w-4 h-4"></i> Cabs
+                        </a>
+                        <a href="#" class="flex items-center gap-1.5 px-4 py-5 text-sm text-subText hover:text-ixigo">
+                            <i data-lucide="shield" class="w-4 h-4"></i> Insurance
+                        </a>
+                    </nav>
+                </div>
+                <!-- Right Side -->
+                <div class="flex items-center gap-4">
+                    <a href="#" class="hidden md:flex items-center gap-1 text-sm text-subText hover:text-ixigo">
+                        <i data-lucide="download" class="w-4 h-4"></i> Download App
+                    </a>
+                    <a href="#" onclick="showToast('Login feature coming soon!')" class="hidden sm:flex items-center gap-1 text-sm text-subText hover:text-ixigo">
+                        <i data-lucide="user" class="w-4 h-4"></i> Login
+                    </a>
+                    <button class="lg:hidden" onclick="toggleMobileMenu()">
+                        <i data-lucide="menu" class="w-6 h-6 text-subText"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="hidden fixed inset-0 bg-white z-[60] overflow-y-auto">
+        <div class="flex items-center justify-between p-4 border-b">
+            <svg width="70" height="24" viewBox="0 0 90 30">
+                <text x="0" y="24" font-family="Inter" font-weight="800" font-size="26" fill="#E23744">ix</text>
+                <text x="30" y="24" font-family="Inter" font-weight="800" font-size="26" fill="#1A1A2E">igo</text>
+            </svg>
+            <button onclick="toggleMobileMenu()"><i data-lucide="x" class="w-6 h-6"></i></button>
+        </div>
+        <nav class="p-4 space-y-1">
+            <a href="#" onclick="switchMainTab('flights');toggleMobileMenu()" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-50 text-sm"><i data-lucide="plane" class="w-5 h-5 text-ixigo"></i> Flights</a>
+            <a href="#" onclick="switchMainTab('trains');toggleMobileMenu()" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-50 text-sm"><i data-lucide="train-front" class="w-5 h-5 text-blue"></i> Trains</a>
+            <a href="#" onclick="switchMainTab('buses');toggleMobileMenu()" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-50 text-sm"><i data-lucide="bus" class="w-5 h-5 text-orange"></i> Buses</a>
+            <a href="#" onclick="switchMainTab('hotels');toggleMobileMenu()" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-50 text-sm"><i data-lucide="building-2" class="w-5 h-5 text-purple"></i> Hotels</a>
+            <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-50 text-sm"><i data-lucide="car" class="w-5 h-5 text-green"></i> Cabs</a>
+            <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-50 text-sm"><i data-lucide="shield" class="w-5 h-5 text-subText"></i> Insurance</a>
+            <hr class="my-3">
+            <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-50 text-sm"><i data-lucide="download" class="w-5 h-5 text-subText"></i> Download App</a>
+            <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-50 text-sm"><i data-lucide="user" class="w-5 h-5 text-subText"></i> Login / Sign Up</a>
+        </nav>
+    </div>
+
+    <!-- Hero / Search Section -->
+    <section class="hero-gradient py-8 md:py-12 relative overflow-hidden">
+        <!-- Decorative elements -->
+        <div class="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+        <div class="absolute bottom-0 left-0 w-64 h-64 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/2"></div>
+
+        <div class="max-w-7xl mx-auto px-4 relative z-10">
+            <!-- Heading -->
+            <div class="text-center mb-8">
+                <h1 class="text-3xl md:text-4xl font-bold text-white mb-2">India's Leading Travel App</h1>
+                <p class="text-white/80 text-sm md:text-base">Book flights, trains, buses & hotels at the best prices</p>
+            </div>
+
+            <!-- Search Card -->
+            <div class="bg-white rounded-2xl shadow-2xl max-w-5xl mx-auto overflow-hidden">
+                <!-- Search Tabs -->
+                <div class="flex border-b border-borderColor" id="searchTabs">
+                    <button onclick="switchSearchTab('flights')" class="search-tab flex-1 flex items-center justify-center gap-2 py-4 text-sm font-medium search-tab-active rounded-tl-2xl" data-tab="flights">
+                        <i data-lucide="plane" class="w-4 h-4"></i> Flights
+                    </button>
+                    <button onclick="switchSearchTab('trains')" class="search-tab flex-1 flex items-center justify-center gap-2 py-4 text-sm font-medium text-subText hover:text-darkText border-b-2 border-transparent" data-tab="trains">
+                        <i data-lucide="train-front" class="w-4 h-4"></i> Trains
+                    </button>
+                    <button onclick="switchSearchTab('buses')" class="search-tab flex-1 flex items-center justify-center gap-2 py-4 text-sm font-medium text-subText hover:text-darkText border-b-2 border-transparent" data-tab="buses">
+                        <i data-lucide="bus" class="w-4 h-4"></i> Buses
+                    </button>
+                    <button onclick="switchSearchTab('hotels')" class="search-tab flex-1 flex items-center justify-center gap-2 py-4 text-sm font-medium text-subText hover:text-darkText border-b-2 border-transparent rounded-tr-2xl" data-tab="hotels">
+                        <i data-lucide="building-2" class="w-4 h-4"></i> Hotels
+                    </button>
+                </div>
+
+                <!-- Flight Search Form -->
+                <div id="flightsForm" class="search-form p-6 md:p-8">
+                    <!-- Trip Type -->
+                    <div class="flex gap-4 mb-6">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="tripType" value="oneway" checked class="accent-ixigo w-4 h-4">
+                            <span class="text-sm font-medium">One Way</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="tripType" value="roundtrip" class="accent-ixigo w-4 h-4">
+                            <span class="text-sm font-medium">Round Trip</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="tripType" value="multicity" class="accent-ixigo w-4 h-4">
+                            <span class="text-sm font-medium">Multi City</span>
+                        </label>
+                    </div>
+                    <!-- Search Fields -->
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                        <div class="md:col-span-3 relative">
+                            <label class="text-xs text-subText font-medium mb-1 block">From</label>
+                            <div class="border border-borderColor rounded-xl px-4 py-3 focus-within:border-ixigo focus-within:ring-2 focus-within:ring-ixigo/10 transition-all">
+                                <input type="text" id="fromCity" value="Delhi (DEL)" class="w-full text-sm font-semibold bg-transparent" onfocus="this.select()">
+                                <p class="text-xs text-subText mt-0.5">Indira Gandhi International Airport</p>
+                            </div>
+                        </div>
+                        <!-- Swap Button -->
+                        <div class="md:col-span-1 flex justify-center">
+                            <button onclick="swapCities()" class="swap-btn w-10 h-10 rounded-full border-2 border-ixigo text-ixigo flex items-center justify-center hover:bg-ixigo hover:text-white transition-all bg-white z-10 -mt-2">
+                                <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <div class="md:col-span-3 relative">
+                            <label class="text-xs text-subText font-medium mb-1 block">To</label>
+                            <div class="border border-borderColor rounded-xl px-4 py-3 focus-within:border-ixigo focus-within:ring-2 focus-within:ring-ixigo/10 transition-all">
+                                <input type="text" id="toCity" value="Mumbai (BOM)" class="w-full text-sm font-semibold bg-transparent" onfocus="this.select()">
+                                <p class="text-xs text-subText mt-0.5">Chhatrapati Shivaji Intl Airport</p>
+                            </div>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="text-xs text-subText font-medium mb-1 block">Departure</label>
+                            <div class="border border-borderColor rounded-xl px-4 py-3 focus-within:border-ixigo focus-within:ring-2 focus-within:ring-ixigo/10 transition-all">
+                                <input type="date" id="departureDate" class="w-full text-sm font-semibold bg-transparent" onchange="updateDateLabel(this)">
+                                <p class="text-xs text-subText mt-0.5" id="departureLabel">Select date</p>
+                            </div>
+                        </div>
+                        <div class="md:col-span-1">
+                            <label class="text-xs text-subText font-medium mb-1 block">Return</label>
+                            <div class="border border-borderColor rounded-xl px-4 py-3 text-center cursor-pointer hover:border-ixigo transition-all" onclick="showToast('Select Round Trip for return date')">
+                                <span class="text-sm text-subText">+ Add</span>
+                            </div>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="text-xs text-subText font-medium mb-1 block">Travellers & Class</label>
+                            <div class="border border-borderColor rounded-xl px-4 py-3 cursor-pointer hover:border-ixigo transition-all" onclick="toggleTravellerDropdown()">
+                                <p class="text-sm font-semibold">1 Adult</p>
+                                <p class="text-xs text-subText">Economy</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Search Button -->
+                    <div class="mt-6 flex flex-col sm:flex-row items-center gap-4">
+                        <button onclick="searchFlights()" class="w-full sm:w-auto bg-ixigo hover:bg-ixigoDark text-white font-semibold py-3.5 px-12 rounded-xl transition-all text-sm shadow-lg shadow-ixigo/20 hover:shadow-ixigo/30">
+                            SEARCH FLIGHTS
+                        </button>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" class="accent-ixigo w-4 h-4 rounded">
+                            <span class="text-xs text-subText">Check fare alerts & offers</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Train Search Form -->
+                <div id="trainsForm" class="search-form p-6 md:p-8 hidden">
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                        <div class="md:col-span-4">
+                            <label class="text-xs text-subText font-medium mb-1 block">From Station</label>
+                            <div class="border border-borderColor rounded-xl px-4 py-3 focus-within:border-blue focus-within:ring-2 focus-within:ring-blue/10 transition-all">
+                                <input type="text" value="New Delhi (NDLS)" class="w-full text-sm font-semibold bg-transparent">
+                                <p class="text-xs text-subText mt-0.5">New Delhi Railway Station</p>
+                            </div>
+                        </div>
+                        <div class="md:col-span-1 flex justify-center">
+                            <button onclick="swapTrainCities()" class="swap-btn w-10 h-10 rounded-full border-2 border-blue text-blue flex items-center justify-center hover:bg-blue hover:text-white transition-all bg-white -mt-2">
+                                <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <div class="md:col-span-4">
+                            <label class="text-xs text-subText font-medium mb-1 block">To Station</label>
+                            <div class="border border-borderColor rounded-xl px-4 py-3 focus-within:border-blue focus-within:ring-2 focus-within:ring-blue/10 transition-all">
+                                <input type="text" value="Mumbai Central (BCT)" class="w-full text-sm font-semibold bg-transparent">
+                                <p class="text-xs text-subText mt-0.5">Mumbai Central Railway Station</p>
+                            </div>
+                        </div>
+                        <div class="md:col-span-3">
+                            <label class="text-xs text-subText font-medium mb-1 block">Journey Date</label>
+                            <div class="border border-borderColor rounded-xl px-4 py-3 focus-within:border-blue focus-within:ring-2 focus-within:ring-blue/10 transition-all">
+                                <input type="date" class="w-full text-sm font-semibold bg-transparent">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-3 mt-4 mb-6">
+                        <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="accent-blue rounded w-4 h-4"><span class="text-xs text-subText">All Classes</span></label>
+                        <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="accent-blue rounded w-4 h-4"><span class="text-xs text-subText">Sleeper</span></label>
+                        <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="accent-blue rounded w-4 h-4"><span class="text-xs text-subText">3A</span></label>
+                        <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="accent-blue rounded w-4 h-4"><span class="text-xs text-subText">2A</span></label>
+                        <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="accent-blue rounded w-4 h-4"><span class="text-xs text-subText">1A</span></label>
+                    </div>
+                    <button onclick="showToast('Searching trains...')" class="bg-blue hover:bg-blue-700 text-white font-semibold py-3.5 px-12 rounded-xl transition-all text-sm shadow-lg">
+                        SEARCH TRAINS
+                    </button>
+                </div>
+
+                <!-- Bus Search Form -->
+                <div id="busesForm" class="search-form p-6 md:p-8 hidden">
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                        <div class="md:col-span-4">
+                            <label class="text-xs text-subText font-medium mb-1 block">From City</label>
+                            <div class="border border-borderColor rounded-xl px-4 py-3 focus-within:border-orange focus-within:ring-2 focus-within:ring-orange/10 transition-all">
+                                <input type="text" value="Delhi" class="w-full text-sm font-semibold bg-transparent">
+                            </div>
+                        </div>
+                        <div class="md:col-span-1 flex justify-center">
+                            <button onclick="swapBusCities()" class="swap-btn w-10 h-10 rounded-full border-2 border-orange text-orange flex items-center justify-center hover:bg-orange hover:text-white transition-all bg-white -mt-2">
+                                <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <div class="md:col-span-4">
+                            <label class="text-xs text-subText font-medium mb-1 block">To City</label>
+                            <div class="border border-borderColor rounded-xl px-4 py-3 focus-within:border-orange focus-within:ring-2 focus-within:ring-orange/10 transition-all">
+                                <input type="text" value="Jaipur" class="w-full text-sm font-semibold bg-transparent">
+                            </div>
+                        </div>
+                        <div class="md:col-span-3">
+                            <label class="text-xs text-subText font-medium mb-1 block">Journey Date</label>
+                            <div class="border border-borderColor rounded-xl px-4 py-3 focus-within:border-orange focus-within:ring-2 focus-within:ring-orange/10 transition-all">
+                                <input type="date" class="w-full text-sm font-semibold bg-transparent">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6">
+                        <button onclick="showToast('Searching buses...')" class="bg-orange hover:bg-orange-600 text-white font-semibold py-3.5 px-12 rounded-xl transition-all text-sm shadow-lg">
+                            SEARCH BUSES
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hotel Search Form -->
+                <div id="hotelsForm" class="search-form p-6 md:p-8 hidden">
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                        <div class="md:col-span-5">
+                            <label class="text-xs text-subText font-medium mb-1 block">City / Hotel / Area</label>
+                            <div class="border border-borderColor rounded-xl px-4 py-3 focus-within:border-purple focus-within:ring-2 focus-within:ring-purple/10 transition-all">
+                                <input type="text" placeholder="Enter city or hotel name" class="w-full text-sm font-semibold bg-transparent">
+                            </div>
+                        </div>
+                        <div class="md:col-span-3">
+                            <label class="text-xs text-subText font-medium mb-1 block">Check-in</label>
+                            <div class="border border-borderColor rounded-xl px-4 py-3 focus-within:border-purple focus-within:ring-2 focus-within:ring-purple/10 transition-all">
+                                <input type="date" class="w-full text-sm font-semibold bg-transparent">
+                            </div>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="text-xs text-subText font-medium mb-1 block">Check-out</label>
+                            <div class="border border-borderColor rounded-xl px-4 py-3 focus-within:border-purple focus-within:ring-2 focus-within:ring-purple/10 transition-all">
+                                <input type="date" class="w-full text-sm font-semibold bg-transparent">
+                            </div>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="text-xs text-subText font-medium mb-1 block">Guests & Rooms</label>
+                            <div class="border border-borderColor rounded-xl px-4 py-3 cursor-pointer hover:border-purple transition-all">
+                                <p class="text-sm font-semibold">2 Adults</p>
+                                <p class="text-xs text-subText">1 Room</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6">
+                        <button onclick="showToast('Searching hotels...')" class="bg-purple hover:bg-purple-700 text-white font-semibold py-3.5 px-12 rounded-xl transition-all text-sm shadow-lg">
+                            SEARCH HOTELS
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Stats -->
+    <section class="py-6 bg-white border-b border-borderColor">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+                <div>
+                    <p class="text-2xl md:text-3xl font-bold text-ixigo">5Cr+</p>
+                    <p class="text-xs text-subText mt-1">Happy Travellers</p>
+                </div>
+                <div>
+                    <p class="text-2xl md:text-3xl font-bold text-blue">250+</p>
+                    <p class="text-xs text-subText mt-1">Airlines Partner</p>
+                </div>
+                <div>
+                    <p class="text-2xl md:text-3xl font-bold text-green">1000+</p>
+                    <p class="text-xs text-subText mt-1">Hotels Listed</p>
+                </div>
+                <div>
+                    <p class="text-2xl md:text-3xl font-bold text-orange">5L+</p>
+                    <p class="text-xs text-subText mt-1">Bus Routes</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Offers Section -->
+    <section class="py-12 bg-grayBg">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl md:text-2xl font-bold">Exclusive Offers</h2>
+                <a href="#" class="text-ixigo text-sm font-medium hover:underline flex items-center gap-1">View All <i data-lucide="chevron-right" class="w-4 h-4"></i></a>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Offer Card 1 -->
+                <div class="offer-card bg-white rounded-xl p-5 border border-borderColor cursor-pointer">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-10 h-10 bg-ixigoLight rounded-lg flex items-center justify-center">
+                            <i data-lucide="plane" class="w-5 h-5 text-ixigo"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs bg-ixigoLight text-ixigo px-2 py-0.5 rounded-full font-medium">FLIGHTS</span>
+                        </div>
+                    </div>
+                    <h3 class="font-semibold text-sm mb-1">Save up to ₹2000 on flights!</h3>
+                    <p class="text-xs text-subText mb-3">Use code: FLYSAVE at checkout</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-mono bg-gray-100 px-2 py-1 rounded border">FLYSAVE</span>
+                        <button onclick="copyCode('FLYSAVE')" class="text-xs text-ixigo font-medium hover:underline">Copy Code</button>
+                    </div>
+                </div>
+                <!-- Offer Card 2 -->
+                <div class="offer-card bg-white rounded-xl p-5 border border-borderColor cursor-pointer">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-10 h-10 bg-blueLight rounded-lg flex items-center justify-center">
+                            <i data-lucide="train-front" class="w-5 h-5 text-blue"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs bg-blueLight text-blue px-2 py-0.5 rounded-full font-medium">TRAINS</span>
+                        </div>
+                    </div>
+                    <h3 class="font-semibold text-sm mb-1">Flat 10% OFF on train tickets</h3>
+                    <p class="text-xs text-subText mb-3">Valid on 1st AC & 2nd AC bookings</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-mono bg-gray-100 px-2 py-1 rounded border">TRAIN10</span>
+                        <button onclick="copyCode('TRAIN10')" class="text-xs text-blue font-medium hover:underline">Copy Code</button>
+                    </div>
+                </div>
+                <!-- Offer Card 3 -->
+                <div class="offer-card bg-white rounded-xl p-5 border border-borderColor cursor-pointer">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-10 h-10 bg-orangeLight rounded-lg flex items-center justify-center">
+                            <i data-lucide="bus" class="w-5 h-5 text-orange"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs bg-orangeLight text-orange px-2 py-0.5 rounded-full font-medium">BUSES</span>
+                        </div>
+                    </div>
+                    <h3 class="font-semibold text-sm mb-1">Get ₹300 cashback on buses</h3>
+                    <p class="text-xs text-subText mb-3">Min booking amount ₹800</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-mono bg-gray-100 px-2 py-1 rounded border">BUS300</span>
+                        <button onclick="copyCode('BUS300')" class="text-xs text-orange font-medium hover:underline">Copy Code</button>
+                    </div>
+                </div>
+                <!-- Offer Card 4 -->
+                <div class="offer-card bg-white rounded-xl p-5 border border-borderColor cursor-pointer">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-10 h-10 bg-purpleLight rounded-lg flex items-center justify-center">
+                            <i data-lucide="building-2" class="w-5 h-5 text-purple"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs bg-purpleLight text-purple px-2 py-0.5 rounded-full font-medium">HOTELS</span>
+                        </div>
+                    </div>
+                    <h3 class="font-semibold text-sm mb-1">Up to 40% OFF on hotels</h3>
+                    <p class="text-xs text-subText mb-3">Book premium stays at best prices</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-mono bg-gray-100 px-2 py-1 rounded border">STAY40</span>
+                        <button onclick="copyCode('STAY40')" class="text-xs text-purple font-medium hover:underline">Copy Code</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Popular Destinations -->
+    <section class="py-12 bg-white">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl md:text-2xl font-bold">Popular Destinations</h2>
+                <a href="#" class="text-ixigo text-sm font-medium hover:underline flex items-center gap-1">Explore All <i data-lucide="chevron-right" class="w-4 h-4"></i></a>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                <div class="destination-card group cursor-pointer">
+                    <div class="relative rounded-xl overflow-hidden aspect-[3/4]">
+                        <img src="https://picsum.photos/seed/goa-beach/300/400.jpg" alt="Goa" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                        <div class="absolute bottom-3 left-3 right-3">
+                            <h3 class="text-white font-bold text-sm">Goa</h3>
+                            <p class="text-white/80 text-xs">From ₹2,999</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="destination-card group cursor-pointer">
+                    <div class="relative rounded-xl overflow-hidden aspect-[3/4]">
+                        <img src="https://picsum.photos/seed/manali-mountains/300/400.jpg" alt="Manali" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                        <div class="absolute bottom-3 left-3 right-3">
+                            <h3 class="text-white font-bold text-sm">Manali</h3>
+                            <p class="text-white/80 text-xs">From ₹3,499</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="destination-card group cursor-pointer">
+                    <div class="relative rounded-xl overflow-hidden aspect-[3/4]">
+                        <img src="https://picsum.photos/seed/jaipur-palace/300/400.jpg" alt="Jaipur" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                        <div class="absolute bottom-3 left-3 right-3">
+                            <h3 class="text-white font-bold text-sm">Jaipur</h3>
+                            <p class="text-white/80 text-xs">From ₹1,999</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="destination-card group cursor-pointer">
+                    <div class="relative rounded-xl overflow-hidden aspect-[3/4]">
+                        <img src="https://picsum.photos/seed/mumbai-gateway/300/400.jpg" alt="Mumbai" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                        <div class="absolute bottom-3 left-3 right-3">
+                            <h3 class="text-white font-bold text-sm">Mumbai</h3>
+                            <p class="text-white/80 text-xs">From ₹2,499</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="destination-card group cursor-pointer">
+                    <div class="relative rounded-xl overflow-hidden aspect-[3/4]">
+                        <img src="https://picsum.photos/seed/delhi-india-gate/300/400.jpg" alt="Delhi" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                        <div class="absolute bottom-3 left-3 right-3">
+                            <h3 class="text-white font-bold text-sm">Delhi</h3>
+                            <p class="text-white/80 text-xs">From ₹1,799</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="destination-card group cursor-pointer">
+                    <div class="relative rounded-xl overflow-hidden aspect-[3/4]">
+                        <img src="https://picsum.photos/seed/kerala-backwaters/300/400.jpg" alt="Kerala" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                        <div class="absolute bottom-3 left-3 right-3">
+                            <h3 class="text-white font-bold text-sm">Kerala</h3>
+                            <p class="text-white/80 text-xs">From ₹3,999</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Popular Routes - Flights -->
+    <section class="py-12 bg-grayBg">
+        <div class="max-w-7xl mx-auto px-4">
+            <h2 class="text-xl md:text-2xl font-bold mb-6">Popular Flight Routes</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <a href="#" class="flex items-center justify-between bg-white rounded-xl p-4 border border-borderColor hover:border-ixigo hover:shadow-md transition-all group">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-ixigoLight rounded-lg flex items-center justify-center">
+                            <i data-lucide="plane" class="w-4 h-4 text-ixigo"></i>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-sm">Delhi → Mumbai</p>
+                            <p class="text-xs text-subText">25+ flights daily</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-ixigo font-bold text-sm">₹3,256</p>
+                        <p class="text-xs text-green">per person</p>
+                    </div>
+                </a>
+                <a href="#" class="flex items-center justify-between bg-white rounded-xl p-4 border border-borderColor hover:border-ixigo hover:shadow-md transition-all group">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-ixigoLight rounded-lg flex items-center justify-center">
+                            <i data-lucide="plane" class="w-4 h-4 text-ixigo"></i>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-sm">Delhi → Bangalore</p>
+                            <p class="text-xs text-subText">20+ flights daily</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-ixigo font-bold text-sm">₹4,129</p>
+                        <p class="text-xs text-green">per person</p>
+                    </div>
+                </a>
+                <a href="#" class="flex items-center justify-between bg-white rounded-xl p-4 border border-borderColor hover:border-ixigo hover:shadow-md transition-all group">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-ixigoLight rounded-lg flex items-center justify-center">
+                            <i data-lucide="plane" class="w-4 h-4 text-ixigo"></i>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-sm">Mumbai → Goa</p>
+                            <p class="text-xs text-subText">15+ flights daily</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-ixigo font-bold text-sm">₹2,499</p>
+                        <p class="text-xs text-green">per person</p>
+                    </div>
+                </a>
+                <a href="#" class="flex items-center justify-between bg-white rounded-xl p-4 border border-borderColor hover:border-ixigo hover:shadow-md transition-all group">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-ixigoLight rounded-lg flex items-center justify-center">
+                            <i data-lucide="plane" class="w-4 h-4 text-ixigo"></i>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-sm">Delhi → Goa</p>
+                            <p class="text-xs text-subText">12+ flights daily</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-ixigo font-bold text-sm">₹4,599</p>
+                        <p class="text-xs text-green">per person</p>
+                    </div>
+                </a>
+                <a href="#" class="flex items-center justify-between bg-white rounded-xl p-4 border border-borderColor hover:border-ixigo hover:shadow-md transition-all group">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-ixigoLight rounded-lg flex items-center justify-center">
+                            <i data-lucide="plane" class="w-4 h-4 text-ixigo"></i>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-sm">Bangalore → Delhi</p>
+                            <p class="text-xs text-subText">18+ flights daily</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-ixigo font-bold text-sm">₹3,899</p>
+                        <p class="text-xs text-green">per person</p>
+                    </div>
+                </a>
+                <a href="#" class="flex items-center justify-between bg-white rounded-xl p-4 border border-borderColor hover:border-ixigo hover:shadow-md transition-all group">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-ixigoLight rounded-lg flex items-center justify-center">
+                            <i data-lucide="plane" class="w-4 h-4 text-ixigo"></i>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-sm">Hyderabad → Mumbai</p>
+                            <p class="text-xs text-subText">14+ flights daily</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-ixigo font-bold text-sm">₹3,199</p>
+                        <p class="text-xs text-green">per person</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why ixigo -->
+    <section class="py-12 bg-white">
+        <div class="max-w-7xl mx-auto px-4">
+            <h2 class="text-xl md:text-2xl font-bold mb-8 text-center">Why travellers choose ixigo</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="text-center p-6">
+                    <div class="w-16 h-16 bg-ixigoLight rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="indian-rupee" class="w-8 h-8 text-ixigo"></i>
+                    </div>
+                    <h3 class="font-bold text-sm mb-2">Lowest Prices Guaranteed</h3>
+                    <p class="text-xs text-subText leading-relaxed">We compare prices across 100+ travel sites to get you the best deal every time.</p>
+                </div>
+                <div class="text-center p-6">
+                    <div class="w-16 h-16 bg-greenLight rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="shield-check" class="w-8 h-8 text-green"></i>
+                    </div>
+                    <h3 class="font-bold text-sm mb-2">100% Secure Booking</h3>
+                    <p class="text-xs text-subText leading-relaxed">Your data and payments are protected with bank-level security encryption.</p>
+                </div>
+                <div class="text-center p-6">
+                    <div class="w-16 h-16 bg-blueLight rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="headphones" class="w-8 h-8 text-blue"></i>
+                    </div>
+                    <h3 class="font-bold text-sm mb-2">24/7 Customer Support</h3>
+                    <p class="text-xs text-subText leading-relaxed">Our travel experts are always available to help you with any queries or changes.</p>
+                </div>
+                <div class="text-center p-6">
+                    <div class="w-16 h-16 bg-orangeLight rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="zap" class="w-8 h-8 text-orange"></i>
+                    </div>
+                    <h3 class="font-bold text-sm mb-2">Instant Confirmation</h3>
+                    <p class="text-xs text-subText leading-relaxed">Get instant booking confirmation and e-tickets delivered directly to your inbox.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PNR Status & Train Info -->
+    <section class="py-12 bg-grayBg">
+        <div class="max-w-7xl mx-auto px-4">
+            <h2 class="text-xl md:text-2xl font-bold mb-6">Train Tools</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white rounded-xl p-6 border border-borderColor hover:shadow-lg transition-all cursor-pointer" onclick="showToast('PNR Status check coming soon!')">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-12 h-12 train-gradient rounded-xl flex items-center justify-center">
+                            <i data-lucide="ticket" class="w-6 h-6 text-white"></i>
+                        </div>
+                        <h3 class="font-bold">PNR Status</h3>
+                    </div>
+                    <p class="text-sm text-subText mb-4">Check your PNR status and get real-time updates on your train ticket confirmation.</p>
+                    <div class="flex gap-2">
+                        <input type="text" placeholder="Enter 10-digit PNR" class="flex-1 border border-borderColor rounded-lg px-3 py-2 text-sm focus:border-blue focus:ring-1 focus:ring-blue/10">
+                        <button class="bg-blue text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-all">Check</button>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl p-6 border border-borderColor hover:shadow-lg transition-all cursor-pointer" onclick="showToast('Train running status coming soon!')">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-12 h-12 train-gradient rounded-xl flex items-center justify-center">
+                            <i data-lucide="map-pin" class="w-6 h-6 text-white"></i>
+                        </div>
+                        <h3 class="font-bold">Train Running Status</h3>
+                    </div>
+                    <p class="text-sm text-subText mb-4">Track your train in real-time. Know the exact arrival and departure at each station.</p>
+                    <div class="flex gap-2">
+                        <input type="text" placeholder="Enter train number" class="flex-1 border border-borderColor rounded-lg px-3 py-2 text-sm focus:border-blue focus:ring-1 focus:ring-blue/10">
+                        <button class="bg-blue text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-all">Track</button>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl p-6 border border-borderColor hover:shadow-lg transition-all cursor-pointer" onclick="showToast('Seat availability coming soon!')">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-12 h-12 train-gradient rounded-xl flex items-center justify-center">
+                            <i data-lucide="armchair" class="w-6 h-6 text-white"></i>
+                        </div>
+                        <h3 class="font-bold">Seat Availability</h3>
+                    </div>
+                    <p class="text-sm text-subText mb-4">Check seat availability across all classes before booking your train ticket.</p>
+                    <div class="flex gap-2">
+                        <input type="text" placeholder="Enter train number" class="flex-1 border border-borderColor rounded-lg px-3 py-2 text-sm focus:border-blue focus:ring-1 focus:ring-blue/10">
+                        <button class="bg-blue text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-all">Check</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- App Download Banner -->
+    <section class="py-12 bg-white">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="hero-gradient rounded-2xl p-8 md:p-12 flex flex-col md:flex-row items-center gap-8">
+                <div class="flex-1 text-center md:text-left">
+                    <h2 class="text-2xl md:text-3xl font-bold text-white mb-3">Download the ixigo App</h2>
+                    <p class="text-white/80 mb-6 max-w-lg">Get exclusive app-only deals, real-time trip updates, and manage all your bookings on the go.</p>
+                    <div class="flex flex-col sm:flex-row gap-3 justify-center md:justify-start">
+                        <a href="#" class="bg-black hover:bg-gray-900 text-white px-6 py-3 rounded-xl flex items-center gap-3 transition-all">
+                            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="white"><path d="M17.523 2.246a.75.75 0 0 0-1.046.177l-2.5 3.5a.75.75 0 0 0 .177 1.046.75.75 0 0 0 1.046-.177l2.5-3.5a.75.75 0 0 0-.177-1.046zM12 6.5a.75.75 0 0 0-.75.75v1.5a.75.75 0 0 0 1.5 0V7.25a.75.75 0 0 0-.75-.75zM7.523 2.423a.75.75 0 0 0-1.223.869l2.5 3.5a.75.75 0 1 0 1.223-.869l-2.5-3.5z"/><path d="M3.5 10.75A3.25 3.25 0 0 1 6.75 7.5h10.5a3.25 3.25 0 0 1 3.25 3.25v6.5A3.25 3.25 0 0 1 17.25 20.5H6.75A3.25 3.25 0 0 1 3.5 17.25v-6.5zM6.75 9A1.75 1.75 0 0 0 5 10.75v6.5c0 .966.784 1.75 1.75 1.75h10.5A1.75 1.75 0 0 0 19 17.25v-6.5A1.75 1.75 0 0 0 17.25 9H6.75z"/></svg>
+                            <div>
+                                <p class="text-[10px] text-gray-300">GET IT ON</p>
+                                <p class="text-sm font-semibold -mt-0.5">Google Play</p>
+                            </div>
+                        </a>
+                        <a href="#" class="bg-black hover:bg-gray-900 text-white px-6 py-3 rounded-xl flex items-center gap-3 transition-all">
+                            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="white"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+                            <div>
+                                <p class="text-[10px] text-gray-300">Download on the</p>
+                                <p class="text-sm font-semibold -mt-0.5">App Store</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="mt-6 flex items-center gap-4 justify-center md:justify-start">
+                        <div class="flex items-center gap-1">
+                            <div class="flex">
+                                <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-yellow-400"></i>
+                                <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-yellow-400"></i>
+                                <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-yellow-400"></i>
+                                <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-yellow-400"></i>
+                                <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-yellow-400"></i>
+                            </div>
+                            <span class="text-white text-xs font-medium">4.5 Rating</span>
+                        </div>
+                        <span class="text-white/60">|</span>
+                        <span class="text-white/80 text-xs">5Cr+ Downloads</span>
+                    </div>
+                </div>
+                <div class="flex-shrink-0">
+                    <div class="relative">
+                        <div class="w-48 h-80 bg-black rounded-3xl border-4 border-gray-800 shadow-2xl overflow-hidden">
+                            <img src="https://picsum.photos/seed/ixigo-app-screen/200/350.jpg" class="w-full h-full object-cover opacity-80">
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <div class="w-12 h-12 bg-white/20 backdrop-blur rounded-full flex items-center justify-center">
+                                    <i data-lucide="play" class="w-6 h-6 text-white fill-white"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="absolute -bottom-2 -right-2 w-20 h-20 bg-yellow-400 rounded-2xl flex flex-col items-center justify-center shadow-lg">
+                            <span class="text-xs font-bold text-black">4.5</span>
+                            <div class="flex"><i data-lucide="star" class="w-2.5 h-2.5 text-black fill-black"></i><i data-lucide="star" class="w-2.5 h-2.5 text-black fill-black"></i><i data-lucide="star" class="w-2.5 h-2.5 text-black fill-black"></i><i data-lucide="star" class="w-2.5 h-2.5 text-black fill-black"></i><i data-lucide="star" class="w-2.5 h-2.5 text-gray-400 fill-gray-400"></i></div>
+                            <span class="text-[8px] text-black/60 mt-0.5">Google Play</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Travel Blog / Tips -->
+    <section class="py-12 bg-grayBg">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl md:text-2xl font-bold">Travel Tips & Stories</h2>
+                <a href="#" class="text-ixigo text-sm font-medium hover:underline flex items-center gap-1">Read More <i data-lucide="chevron-right" class="w-4 h-4"></i></a>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <article class="bg-white rounded-xl overflow-hidden border border-borderColor hover:shadow-lg transition-all cursor-pointer group">
+                    <div class="aspect-video overflow-hidden">
+                        <img src="https://picsum.photos/seed/travel-blog-1/400/225.jpg" alt="Blog" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    </div>
+                    <div class="p-5">
+                        <span class="text-xs text-ixigo font-medium">TRAVEL GUIDE</span>
+                        <h3 class="font-bold text-sm mt-1 mb-2 group-hover:text-ixigo transition-colors">Top 10 Budget-Friendly Destinations in India for 2025</h3>
+                        <p class="text-xs text-subText line-clamp-2">Discover amazing places that won't break the bank. From beaches to mountains, explore India on a budget.</p>
+                        <div class="flex items-center gap-2 mt-3">
+                            <span class="text-xs text-subText">5 min read</span>
+                            <span class="text-subText">•</span>
+                            <span class="text-xs text-subText">Jan 15, 2025</span>
+                        </div>
+                    </div>
+                </article>
+                <article class="bg-white rounded-xl overflow-hidden border border-borderColor hover:shadow-lg transition-all cursor-pointer group">
+                    <div class="aspect-video overflow-hidden">
+                        <img src="https://picsum.photos/seed/travel-blog-2/400/225.jpg" alt="Blog" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    </div>
+                    <div class="p-5">
+                        <span class="text-xs text-blue font-medium">FLIGHT HACKS</span>
+                        <h3 class="font-bold text-sm mt-1 mb-2 group-hover:text-ixigo transition-colors">How to Find the Cheapest Flight Tickets: Insider Tips</h3>
+                        <p class="text-xs text-subText line-clamp-2">Master the art of booking cheap flights with these proven strategies from travel experts.</p>
+                        <div class="flex items-center gap-2 mt-3">
+                            <span class="text-xs text-subText">7 min read</span>
+                            <span class="text-subText">•</span>
+                            <span class="text-xs text-subText">Jan 10, 2025</span>
+                        </div>
+                    </div>
+                </article>
+                <article class="bg-white rounded-xl overflow-hidden border border-borderColor hover:shadow-lg transition-all cursor-pointer group">
+                    <div class="aspect-video overflow-hidden">
+                        <img src="https://picsum.photos/seed/travel-blog-3/400/225.jpg" alt="Blog" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    </div>
+                    <div class="p-5">
+                        <span class="text-xs text-green font-medium">TRAIN TRAVEL</span>
+                        <h3 class="font-bold text-sm mt-1 mb-2 group-hover:text-ixigo transition-colors">Most Scenic Train Routes in India You Must Experience</h3>
+                        <p class="text-xs text-subText line-clamp-2">From the Konkan Railway to the Darjeeling Himalayan, these routes offer breathtaking views.</p>
+                        <div class="flex items-center gap-2 mt-3">
+                            <span class="text-xs text-subText">4 min read</span>
+                            <span class="text-subText">•</span>
+                            <span class="text-xs text-subText">Jan 5, 2025</span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trusted Partners -->
+    <section class="py-10 bg-white border-y border-borderColor">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="text-center text-xs text-subText mb-6 uppercase tracking-wider font-medium">Trusted by India's leading travel partners</p>
+            <div class="flex flex-wrap items-center justify-center gap-8 md:gap-16 opacity-50">
+                <div class="text-xl font-bold text-gray-400">IndiGo</div>
+                <div class="text-xl font-bold text-gray-400">Air India</div>
+                <div class="text-xl font-bold text-gray-400">SpiceJet</div>
+                <div class="text-xl font-bold text-gray-400">Vistara</div>
+                <div class="text-xl font-bold text-gray-400">IRCTC</div>
+                <div class="text-xl font-bold text-gray-400">MakeMyTrip</div>
+                <div class="text-xl font-bold text-gray-400">Go First</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-darkText text-white pt-12 pb-6">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 mb-10">
+                <!-- Company -->
+                <div>
+                    <h4 class="font-bold text-sm mb-4">Company</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-xs text-gray-400 hover:text-white transition-colors">About Us</a></li>
+                        <li><a href="#" class="text-xs text-gray-400 hover:text-white transition-colors">Careers</a></li>
+                        <li><a href="#" class="text-xs text-gray-400 hover:text-white transition-colors">Blog</a></li>
+                        <li><a href="#" class="text-xs text-gray-400 hover:text-white transition-colors">Press</a></li>
+                        <li><a href="#" class="text-xs text-gray-400 hover:text-white transition-colors">Contact Us</a></li>
+                    </ul>
+                </div>
+                <!-- Products -->
+                <div>
+                    <h4 class="font-bold text-sm mb-4">Products</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-xs text-gray-400 hover:text-white transition-colors">Flights</a></li>
+                        <li><a href="#" class="text-xs text-gray-400 hover:text-white transition-colors">Hotels</a></li>
+                        <li><a href="#" class="text-xs text-gray-400 hover:text-white transition-colors">Trains</a></li>
+                        <li><a href="#" class="text-xs text-gray-400 hover:text-white transition-colors">Buses</a></li>
+                        <li><a href="#" class="text-xs text-gray-400 hover:text-white transition-colors">Cabs</a></li>
+                        <li><a href="#" class="text-xs text-gray-400 hover:text-white transition-colors">Activities</a></li>
+                    </ul>
+                </div>
+                <!-- Tools -->
+                <div>
+                    <h4 class="font-bold text-sm mb-4">Tools</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-xs text-gray-400 hover:text-white transition-colors">PNR Status</a></li>
+                        <li><a href="#" class="text-xs text-gray-400 hover:text-white transition-colors">Train Running Status</a></li>
+                        <li><a href="#" class="text-xs text-gray-400 hover:text-white transition-colors">Seat Availability</a></li>
+                        <li><a href="#" class="text-xs text-gray-400 hover:text-white transition-colors">Flight Status</a></li>
+                        <li><a href="#" class="text-xs text-gray-400 hover:text-white transition-colors">Web Check-in</a></li>
+                    </ul>
+                </div>
+                <!-- Partners -->
+                <div>
+                    <h4 class="font-bold text-sm mb-4">Partners</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-xs text-gray-400 hover:text-white transition-colors">Advertise with Us</a></li>
+                        <li><a href="#" class="text-xs text-gray-400 hover:text-white transition-colors">Affiliate Program</a></li>
+                        <li><a href="#" class="text-xs text-gray-400 hover:text-white transition-colors">Travel Agents</a></li>
+                        <li><a href="#" class="text-xs text-gray-400 hover:text-white transition-colors">API Integration</a></li>
+                    </ul>
+                </div>
+                <!-- Support -->
+                <div>
+                    <h4 class="font-bold text-sm mb-4">Support</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-xs text-gray-400 hover:text-white transition-colors">Help Center</a></li>
+                        <li><a href="#" class="text-xs text-gray-400 hover:text-white transition-colors">Cancel Booking</a></li>
+                        <li><a href="#" class="text-xs text-gray-400 hover:text-white transition-colors">Refund Policy</a></li>
+                        <li><a href="#" class="text-xs text-gray-400 hover:text-white transition-colors">FAQs</a></li>
+                    </ul>
+                </div>
+                <!-- Legal -->
+                <div>
+                    <h4 class="font-bold text-sm mb-4">Legal</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-xs text-gray-400 hover:text-white transition-colors">Privacy Policy</a></li>
+                        <li><a href="#" class="text-xs text-gray-400 hover:text-white transition-colors">Terms of Service</a></li>
+                        <li><a href="#" class="text-xs text-gray-400 hover:text-white transition-colors">Cookie Policy</a></li>
+                        <li><a href="#" class="text-xs text-gray-400 hover:text-white transition-colors">Sitemap</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Bottom Footer -->
+            <div class="border-t border-gray-700 pt-6">
+                <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <svg width="70" height="24" viewBox="0 0 90 30">
+                            <text x="0" y="24" font-family="Inter" font-weight="800" font-size="26" fill="#E23744">ix</text>
+                            <text x="30" y="24" font-family="Inter" font-weight="800" font-size="26" fill="white">igo</text>
+                        </svg>
+                        <p class="text-xs text-gray-400">© 2025 ixigo. All rights reserved.</p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <a href="#" class="w-9 h-9 bg-gray-800 hover:bg-ixigo rounded-full flex items-center justify-center transition-colors">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                        </a>
+                        <a href="#" class="w-9 h-9 bg-gray-800 hover:bg-ixigo rounded-full flex items-center justify-center transition-colors">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>
+                        </a>
+                        <a href="#" class="w-9 h-9 bg-gray-800 hover:bg-ixigo rounded-full flex items-center justify-center transition-colors">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678a6.162 6.162 0 100 12.324 6.162 6.162 0 100-12.324zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405a1.441 1.441 0 11-2.882 0 1.441 1.441 0 012.882 0z"/></svg>
+                        </a>
+                        <a href="#" class="w-9 h-9 bg-gray-800 hover:bg-ixigo rounded-full flex items-center justify-center transition-colors">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mobile Bottom Navigation -->
+    <div class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-borderColor z-50 safe-area-bottom">
+        <div class="flex items-center justify-around py-2">
+            <a href="#" onclick="switchMainTab('flights')" class="flex flex-col items-center gap-0.5 text-ixigo">
+                <i data-lucide="plane" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">Flights</span>
+            </a>
+            <a href="#" onclick="switchMainTab('trains')" class="flex flex-col items-center gap-0.5 text-subText">
+                <i data-lucide="train-front" class="w-5 h-5"></i>
+                <span class="text-[10px]">Trains</span>
+            </a>
+            <a href="#" onclick="switchMainTab('buses')" class="flex flex-col items-center gap-0.5 text-subText">
+                <i data-lucide="bus" class="w-5 h-5"></i>
+                <span class="text-[10px]">Buses</span>
+            </a>
+            <a href="#" onclick="switchMainTab('hotels')" class="flex flex-col items-center gap-0.5 text-subText">
+                <i data-lucide="building-2" class="w-5 h-5"></i>
+                <span class="text-[10px]">Hotels</span>
+            </a>
+            <a href="#" class="flex flex-col items-center gap-0.5 text-subText">
+                <i data-lucide="user" class="w-5 h-5"></i>
+                <span class="text-[10px]">Account</span>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons({ attrs: { 'stroke-width': 1.5 } });
+
+        // Set default date to tomorrow
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        const dateStr = tomorrow.toISOString().split('T')[0];
+        const depInput = document.getElementById('departureDate');
+        if (depInput) {
+            depInput.value = dateStr;
+            updateDateLabel(depInput);
+        }
+
+        function updateDateLabel(input) {
+            const date = new Date(input.value);
+            const options = { weekday: 'short', month: 'short', day: 'numeric' };
+            document.getElementById('departureLabel').textContent = date.toLocaleDateString('en-IN', options);
+        }
+
+        // Switch main nav tabs
+        function switchMainTab(tab) {
+            document.querySelectorAll('.nav-tab').forEach(t => {
+                t.classList.remove('tab-active');
+                t.classList.add('text-subText');
+            });
+            const activeTab = document.querySelector(`.nav-tab[data-tab="${tab}"]`);
+            if (activeTab) {
+                activeTab.classList.add('tab-active');
+                activeTab.classList.remove('text-subText');
+            }
+            switchSearchTab(tab);
+        }
+
+        // Switch search form tabs
+        function switchSearchTab(tab) {
+            // Update search tabs
+            const tabColors = { flights: 'bg-ixigo', trains: 'bg-blue', buses: 'bg-orange', hotels: 'bg-purple' };
+            document.querySelectorAll('.search-tab').forEach(t => {
+                t.classList.remove('search-tab-active', 'bg-ixigo', 'bg-blue', 'bg-orange', 'bg-purple', 'text-white');
+                t.classList.add('text-subText', 'border-b-2', 'border-transparent');
+            });
+            const activeSearchTab = document.querySelector(`.search-tab[data-tab="${tab}"]`);
+            if (activeSearchTab) {
+                activeSearchTab.classList.add('search-tab-active', tabColors[tab], 'text-white');
+                activeSearchTab.classList.remove('text-subText', 'border-b-2', 'border-transparent');
+            }
+
+            // Show corresponding form
+            document.querySelectorAll('.search-form').forEach(f => f.classList.add('hidden'));
+            document.getElementById(`${tab}Form`).classList.remove('hidden');
+
+            // Update nav tabs too
+            document.querySelectorAll('.nav-tab').forEach(t => {
+                t.classList.remove('tab-active');
+                t.classList.add('text-subText');
+            });
+            const activeNavTab = document.querySelector(`.nav-tab[data-tab="${tab}"]`);
+            if (activeNavTab) {
+                activeNavTab.classList.add('tab-active');
+                activeNavTab.classList.remove('text-subText');
+            }
+        }
+
+        // Swap cities for flights
+        function swapCities() {
+            const from = document.getElementById('fromCity');
+            const to = document.getElementById('toCity');
+            const temp = from.value;
+            from.value = to.value;
+            to.value = temp;
+        }
+
+        // Swap train cities
+        function swapTrainCities() {
+            const form = document.getElementById('trainsForm');
+            const inputs = form.querySelectorAll('input[type="text"]');
+            const temp = inputs[0].value;
+            inputs[0].value = inputs[1].value;
+            inputs[1].value = temp;
+        }
+
+        // Swap bus cities
+        function swapBusCities() {
+            const form = document.getElementById('busesForm');
+            const inputs = form.querySelectorAll('input[type="text"]');
+            const temp = inputs[0].value;
+            inputs[0].value = inputs[1].value;
+            inputs[1].value = temp;
+        }
+
+        // Search flights
+        function searchFlights() {
+            const from = document.getElementById('fromCity').value;
+            const to = document.getElementById('toCity').value;
+            const date = document.getElementById('departureDate').value;
+            if (!date) {
+                showToast('Please select a departure date', 'error');
+                return;
+            }
+            showToast(`Searching flights: ${from} → ${to} on ${new Date(date).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}`, 'success');
+        }
+
+        // Toggle mobile menu
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+            document.body.style.overflow = menu.classList.contains('hidden') ? '' : 'hidden';
+        }
+
+        // Toggle traveller dropdown (placeholder)
+        function toggleTravellerDropdown() {
+            showToast('Traveller selection: 1 Adult, Economy class', 'info');
+        }
+
+        // Copy coupon code
+        function copyCode(code) {
+            navigator.clipboard.writeText(code).then(() => {
+                showToast(`Code "${code}" copied to clipboard!`, 'success');
+            }).catch(() => {
+                showToast(`Code: ${code}`, 'info');
+            });
+        }
+
+        // Toast notification system
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-ixigo',
+                info: 'bg-blue'
+            };
+            const icons = {
+                success: '✓',
+                error: '✕',
+                info: 'ℹ'
+            };
+            toast.className = `toast ${colors[type] || colors.info} text-white px-5 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 min-w-[280px]`;
+            toast.innerHTML = `<span class="w-5 h-5 bg-white/20 rounded-full flex items-center justify-center text-xs">${icons[type] || icons.info}</span> ${message}`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Add padding for mobile bottom nav
+        if (window.innerWidth < 768) {
+            document.body.style.paddingBottom = '60px';
+        }
+    </script>
+</body>
+</html>

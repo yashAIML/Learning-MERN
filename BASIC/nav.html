@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semantic Layout</title>
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial;
+    }
+
+    body{
+      background:#f4f4f4;
+      padding:20px;
+    }
+
+    .container{
+      border:2px solid black;
+      padding:10px;
+    }
+
+    header,
+    nav,
+    footer{
+      border:1px solid black;
+      padding:5px;
+      text-align:center;
+      margin-bottom:5px;
+      background:rgba(233, 254, 1, 0.458);
+    }
+    
+
+    .middle{
+      display:flex;
+      gap:10px;
+      margin-bottom:10px;
+    }
+
+    main{
+      flex:2;
+      border:2px solid rgb(0, 0, 0);
+      display:flex;
+      gap:10px;
+      padding:10px;
+      background:rgb(9, 141, 177);
+    }
+
+    article,
+    section{
+      flex:1;
+      border:2px solid rgb(0, 217, 255);
+      height:250px;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+    }
+
+    aside{
+      flex:1;
+      border:2px solid black;
+      height:272px;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      background:rgb(77, 148, 104);
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <header></header>
+
+
+  </div>
+
+</body>
+</html>

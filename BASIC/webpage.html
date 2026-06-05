@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#1f242b;
+    color:white;
+}
+
+.container{
+    display:grid;
+    grid-template-columns:250px 1fr;
+    grid-template-rows:70px 1fr;
+    height:100vh;
+}
+
+/* Sidebar */
+
+.sidebar{
+    grid-row:1/3;
+    background:#2b3138;
+    padding:20px;
+}
+
+.logo{
+    font-size:30px;
+    font-weight:bold;
+    margin-bottom:30px;
+}
+
+.menu-item{
+    background:#3b434c;
+    padding:15px;
+    margin-bottom:10px;
+}
+
+/* Navbar */
+
+.navbar{
+    background:#222831;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:0 20px;
+}
+
+.nav-right{
+    display:flex;
+    gap:15px;
+    align-items:center;
+}
+
+.icon{
+    width:30px;
+    height:30px;
+    background:#555;
+}
+
+.profile{
+    width:45px;
+    height:45px;
+    background:#777;
+}
+
+/* Content */
+
+.content{
+    padding:20px;
+}
+
+.content h1{
+    margin-bottom:20px;
+}
+
+/* Cards */
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:20px;
+}
+
+.card{
+    height:140px;
+    padding:20px;
+}
+
+.card h2{
+    font-size:50px;
+    margin-bottom:10px;
+}
+
+.card p{
+    font-size:18px;
+}
+
+.blue{
+    background:#0d6efd;
+}
+
+.green{
+    background:#198754;
+}
+
+.yellow{
+    background:#ffc107;
+    color:black;
+}
+
+.red{
+    background:#dc3545;
+}
+
+/* Bottom Section */
+
+.bottom{
+    display:grid;
+    grid-template-columns:2fr 1fr;
+    gap:20px;
+    margin-top:20px;
+}
+
+.chart{
+    background:#2b3138;
+    height:420px;
+    padding:20px;
+    position:relative;
+}
+
+.map{
+    background:#0d6efd;
+    height:420px;
+    padding:20px;
+}
+
+/* Fake Graph */
+
+.graph{
+    position:absolute;
+    left:20px;
+    right:20px;
+    bottom:20px;
+    top:70px;
+    border-left:2px solid #777;
+    border-bottom:2px solid #777;
+}
+
+.line1{
+    position:absolute;
+    width:85%;
+    height:3px;
+    background:#00ffae;
+    top:35%;
+    left:5%;
+    transform:rotate(-8deg);
+}
+
+.line2{
+    position:absolute;
+    width:85%;
+    height:3px;
+    background:#1e90ff;
+    top:55%;
+    left:5%;
+    transform:rotate(10deg);
+}
+
+/* Fake World Map */
+
+.world-map{
+    height:280px;
+    margin-top:20px;
+    background:#ffffff33;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+    margin-top:20px;
+}
+
+.stat-box{
+    height:70px;
+    background:#ffffff33;
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="sidebar">
+        <div class="logo">AdminLTE 4</div>
+
+        <div class="menu-item">Dashboard</div>
+        <div class="menu-item">Dashboard v1</div>
+        <div class="menu-item">Dashboard v2</div>
+        <div class="menu-item">Widgets</div>
+        <div class="menu-item">Forms</div>
+        <div class="menu-item">Tables</div>
+        <div class="menu-item">Pages</div>
+        <div class="menu-item">Auth</div>
+    </div>
+
+    <div class="navbar">
+        <div>☰ Menu</div>
+
+        <div class="nav-right">
+            <div class="icon"></div>
+            <div class="icon"></div>
+            <div class="icon"></div>
+            <div class="profile"></div>
+        </div>
+    </div>
+
+    <div class="content">
+
+        <h1>Dashboard</h1>
+
+        <div class="cards">
+
+            <div class="card blue">
+                <h2>150</h2>
+                <p>New Orders</p>
+            </div>
+
+            <div class="card green">
+                <h2>53%</h2>
+                <p>Bounce Rate</p>
+            </div>
+
+            <div class="card yellow">
+                <h2>44</h2>
+                <p>User Registrations</p>
+            </div>
+
+            <div class="card red">
+                <h2>65</h2>
+                <p>Unique Visitors</p>
+            </div>
+
+        </div>
+
+        <div class="bottom">
+
+            <div class="chart">
+                <h2>Sales Value</h2>
+
+                <div class="graph">
+                    <div class="line1"></div>
+                    <div class="line2"></div>
+                </div>
+            </div>
+
+            <div class="map">
+                <h2>Sales Value</h2>
+
+                <div class="world-map"></div>
+
+                <div class="stats">
+                    <div class="stat-box"></div>
+                    <div class="stat-box"></div>
+                    <div class="stat-box"></div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

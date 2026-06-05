@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+.container{
+    display:grid;
+    grid-template-columns:200px 1fr 200px;
+    grid-template-rows:200px 1fr 200px;
+    grid-template-areas:
+        "one two three"
+        "four five six"
+        "seven eight nine";
+    gap:10px;
+    height:100vh;
+    padding:10px;
+}
+
+.box1{
+    width:80px;
+    height:80px;
+    background:rgb(29, 75, 76);
+}
+
+.one,.two,.three,.four,.five,.six,.seven,.eight,.nine{
+    display:flex;
+    padding:10px;
+}
+
+.one{grid-area:one;background:rgb(255, 0, 0);}
+.two{grid-area:two;background:lightsalmon;}
+.three{grid-area:three;background:khaki;}
+.four{grid-area:four;background:lightgreen;}
+.five{grid-area:five;background:lightseagreen;}
+.six{grid-area:six;background:lightskyblue;}
+.seven{grid-area:seven;background:plum;}
+.eight{grid-area:eight;background:violet;}
+.nine{grid-area:nine;background:lightgray;}
+
+.one{justify-content;align-items:flex-start;align-items: flex-start;}
+.two{justify-content:center;align-items:center;align-items: flex-end;}
+.three{justify-content;align-items:f;}
+
+.four{justify-content:flex-start;align-items:center;}
+.five{justify-content:center;align-items:center;}
+.six{justify-content:flex-end;align-items:flex-end;align-items: center;}
+
+.seven{justify-content:flex-end;align-items:center;}
+.eight{justify-content:flex-start;align-items:first baseline;}
+.nine{justify-content:center;align-items:flex-end;}
+</style>
+</head>
+
+<body>
+<div class="container">
+    <div class="one"><div class="box1"></div></div>
+    <div class="two"><div class="box1"></div></div>
+    <div class="three"><div class="box1"></div></div>
+    <div class="four"><div class="box1"></div></div>
+    <div class="five"><div class="box1"></div></div>
+    <div class="six"><div class="box1"></div></div>
+    <div class="seven"><div class="box1"></div></div>
+    <div class="eight"><div class="box1"></div></div>
+    <div class="nine"><div class="box1"></div></div>
+</div>
+</body>
+</html>
