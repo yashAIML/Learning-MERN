@@ -1,0 +1,80 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+}
+@font-face {
+    font-family: harsh;
+    src: url(./GTPressuraMono.ttf);
+}
+@font-face {
+    font-family: mixbold;
+    src: url(./SairaExtraCondensed-Bold.ttf);
+}
+header{
+    height: 10vh;
+    width: 100%;
+    background: #E4E4E4;
+    display: flex;
+    padding: 0px 30px;
+    font-family: harsh;
+    position: fixed;
+
+}
+header p{
+  text-transform: uppercase;
+}
+.left{
+    height: 100%;
+    width: 50%;
+    display: flex;
+    align-items: center;
+    gap: 150px;
+    
+}
+.left p{
+    font-weight: 400;
+}
+.right{
+    height: 100%;
+    width: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+}
+.hero{
+    height: 100vh;
+    width: 100%;
+    background: #E4E4E4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+.hero h1{
+    font-size: 160px;
+    font-family: mixbold;
+    line-height: 180px;
+    font-size: 210px;
+    text-transform: uppercase;
+}
+.cardfollower{
+    height: 300px;
+    width: 250px;
+    background-color: pink;
+    position: fixed;
+    z-index: 999;
+    border-radius: 10px;
+    overflow: hidden;
+}
+.cardfollower video{
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    object-position: center;
+}
